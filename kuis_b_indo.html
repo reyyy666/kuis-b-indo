@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Interaktif - 150 Soal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            padding: 30px 35px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .quiz-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .quiz-progress {
+            background: #e2e8f0;
+            padding: 5px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .option .letter {
+            background: #e2e8f0;
+            color: #1e293b;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .option.selected-correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+        .option.selected-correct .letter {
+            background: #22c55e;
+            color: white;
+        }
+
+        .option.selected-wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .option.selected-wrong .letter {
+            background: #ef4444;
+            color: white;
+        }
+
+        .option.show-correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+        .option.show-correct .letter {
+            background: #22c55e;
+            color: white;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        .feedback.show {
+            display: flex;
+        }
+        .feedback.correct {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 5px solid #22c55e;
+        }
+        .feedback.wrong {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 5px solid #ef4444;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.15s;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background: #cbd5e1;
+        }
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .nav-btn.primary {
+            background: #0f172a;
+            color: white;
+        }
+        .nav-btn.primary:hover:not(:disabled) {
+            background: #1e293b;
+        }
+        .nav-btn.success {
+            background: #22c55e;
+            color: white;
+        }
+        .nav-btn.success:hover:not(:disabled) {
+            background: #16a34a;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+            padding: 20px 0;
+        }
+        .result-screen .big-emoji {
+            font-size: 70px;
+            margin-bottom: 10px;
+        }
+        .result-screen .score {
+            font-size: 52px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .result-screen .score-label {
+            font-size: 18px;
+            color: #64748b;
+        }
+        .result-screen .grade {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 15px 0 25px;
+            padding: 10px 30px;
+            background: #f1f5f9;
+            border-radius: 40px;
+            display: inline-block;
+        }
+        .btn-restart {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 14px 48px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn-restart:hover {
+            background: #2563eb;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 500px) {
+            .quiz-container {
+                padding: 20px 15px;
+            }
+            .question-text {
+                font-size: 17px;
+            }
+            .option {
+                font-size: 14px;
+                padding: 12px 16px;
+            }
+            .nav-btn {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" id="quizApp">
+        <!-- Header -->
+        <div class="quiz-header">
+            <div class="quiz-title">📚 Kuis Interaktif</div>
+            <div class="quiz-progress" id="progressText">1 / 150</div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Area Soal -->
+        <div id="questionArea">
+            <div class="question-text" id="questionText">Loading...</div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="feedback" id="feedback"></div>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" disabled>◀ Sebelum</button>
+                <button class="nav-btn primary" id="nextBtn">Berikut ▶</button>
+                <button class="nav-btn success hidden" id="submitBtn">✔ Selesai</button>
+            </div>
+        </div>
+
+        <!-- Layar Hasil -->
+        <div class="result-screen" id="resultScreen">
+            <div class="big-emoji" id="resultEmoji">🏆</div>
+            <div class="score-label">Skor Anda</div>
+            <div class="score" id="finalScore">0</div>
+            <div class="grade" id="finalGrade">-</div>
+            <button class="btn-restart" id="restartBtn">🔄 Kerjakan Ulang</button>
+        </div>
+    </div>
+
+    <script>
+        // ===================== DATA SOAL =====================
+        const questions = [
+            // Soal 1
+            {
+                id: 1,
+                question: "Undang-undang hak cipta berfungsi melindungi karya cipta setiap warga. Karya cipta yang dilindungi adalah sebagai berikut, kecuali ...",
+                options: ["A. seluruh karya seni", "B. buku yang diterbitkan", "C. hasil rapat terbuka", "D. fotografi"],
+                answer: 2
+            },
+            // 2
+            {
+                id: 2,
+                question: "Karya ilmiah yang bermutu lahir dari proses penelitian yang lepas dari rasa takut terhadap penyandang dana, merdeka dalam memilih, melakukan analisis, dan menafsirkan data atas dasar prosedur kelimuan. Pernyataan tersebut merupakan kriteria penulisan karya ilmiah yang bersifat ....",
+                options: ["A. iujur", "B. bebas", "C. reliabel", "D. teliti"],
+                answer: 1
+            },
+            // 3
+            {
+                id: 3,
+                question: "Ilustrasi yang menunjukkan penggunaan bahasa sebagai alat pemersatu bangsa,....",
+                options: ["A. Aay dan Narti salah paham karena penggunaan kata atos yang di Sunda artinya sudah dianggap menghina Narti karena atos menurut bahasa Jawa berarti keras", "B. Warga Kelurahan Ampera terdiri atas berbagai suku bangsa, maka Pak Lurah berpidoat menggunakan bahasa Indonesia", "C. Bu Camat menggunakan bahasa Sunda untuk memudahkan masyarakat Ciamis memahami apa yang disampaikan", "D. Bu Rangga baru pindah ke Desa Tarogong. Ia memperkenalkan diri menggunakan bahasa Tarogong sebagai upaya agar para tetangganya memahami ucapan."],
+                answer: 1
+            },
+            // 4
+            {
+                id: 4,
+                question: "Selama pendudukan Jepang bahasa Indonesia dipakai sebagai bahasa ....",
+                options: ["A. resmi di dalam acara kenegaraan", "B. pergaulan di dalam masyarakat", "C. jurnalis atau persuratkabaran", "D. pengantar di semua tingkat pendidikan"],
+                answer: 3
+            },
+            // 5
+            {
+                id: 5,
+                question: "Menteri Pendidikan dan Kebudayaan, Nadiem Makarim menyampaikan empat program pokok kebijakan pendidikan Merdeka Belajar. Program tersebut meliputi perubahan pada Ujian Sekolah Berstandar Nasional (USBN), Ujian Nasional (UN), Rencana Pelaksanaan Pembelajaran (RPP), dan Peraturan Penerimaan Peserta Didik Baru (PPDB) Zonasi. Ide pokok paragraf tersebut adalah....",
+                options: ["A. Program USBN, UN, dan RPP", "B. Program PPDB Zonasi", "C. Paparan Menteri Pendidikan dan Kebudayaan Nadiem Makarim", "D. Empat program pokok kebijakan pendidikan Merdeka Belajar"],
+                answer: 3
+            },
+            // 6
+            {
+                id: 6,
+                question: "Kegiatan membaca berikut ini yang termasuk kegiatan membaca dengan teknik skimming adalah ....",
+                options: ["A. Yudi membaca daftar menu makanan sebuah rumah makan", "B. Yudi membaca bagian-bagian penting teks dalam sebuah topik bacaan", "C. Yudi mencari arti kata “teknik” dalam kamus", "D. Yudi membaca jadwal keberangkatan bus transjakarta"],
+                answer: 0
+            },
+            // 7
+            {
+                id: 7,
+                question: "Sastra pada masa kini sudah tidak seberkembang dulu. Tidak banyak lagi para pelajar yang bersastra atau ikut di dalam sanggar sastra. Sanggar sastra pun sudah banyak yang mati. Padahal sastra sangat penting untuk mengasah karakter siswa. Hal tersebut menjadi dasar dilakukannya penelitian tentang hubungan karya sastra dengan Pendidikan karakter. Di dalam karya ilmiah, uraian di atas merupakan bagian dari ....",
+                options: ["A. isi", "B. kesimpulan", "C. latar belakang", "D. masalah"],
+                answer: 2
+            },
+            // 8
+            {
+                id: 8,
+                question: "Di dalam kegiatan membaca, pembaca membuat catatan-catatan penting dan ringkasan sebagai hasil membaca. Langkah tersebut merupakan langkah kegiatan membaca teknik SQ3R yaitu....",
+                options: ["A. review", "B. question", "C. recite", "D. survey"],
+                answer: 0
+            },
+            // 9
+            {
+                id: 9,
+                question: "PQRST merupakan teknik membaca yang tahapannya adalah sebagai berikut …",
+                options: ["A. survey, membuat pertanyaan tujuan, membaca, mencatat bagian penting, menemukan jawaban atas pertanyaan", "B. membaca sekilas/pratinjau, membuat pertanyaan tujuan, membaca, membuat catatan penting, menemukan jawaban atas pertanyaan", "C. modal pengetahuan, pengetahuan yang diinginkan, membaca/mencari pengetahuan, memperoleh pengetahuan", "D. pratinjau, membuat pertanyaan, membaca/mencari pengetahuan yang diperlukan, mencatat pengetahuan yang didapat"],
+                answer: 1
+            },
+            // 10
+            {
+                id: 10,
+                question: "Berikut ini yang ditulis pada bagian isi atau inti karya ilmiah adalah ....",
+                options: ["A. tujuan dan penjelasan tentang gambaran umum yang akan dibahas", "B. rumusan masalah, tujuan, dan pembahasan yang terdiri atas sub-sub judul bahasan", "C. pembuka, rumusan tujuan dari tulisan yang akan dikembangkan", "D. menjabarkan masalah yang ada dan solusi menyelesaikan masalah"],
+                answer: 1
+            },
+            // 11
+            {
+                id: 11,
+                question: "Banyak buku tentang informasi teknologi diterjemahkan ke dalam bahasa Indonesia. Hal tersebut berarti bahasa Indonesia berfungsi sebagai....",
+                options: ["A. alat perhubungan dalam tingkat nasional", "B. bahasa resmi negara", "C. alat pengembangan ilmu pengetahuan dan teknologi", "D. alat pengembangan kebudayaan"],
+                answer: 2
+            },
+            // 12
+            {
+                id: 12,
+                question: "Penjelasan pengertian penyuntingan paling tepat adalah....",
+                options: ["A. menyiapkan naskah siap cetak atau siap terbit dengan memerhatikan segi sistematika penyajian, isi, dan bahasa.", "B. memerhatikan bahasa merujuk pada kaidah bahasa atau kaidah tulis", "C. menyajikan dengan urutan gagasan atau pengorganisasian gagasan", "D. berkenaan dengan kebenaran yang ditulis"],
+                answer: 0
+            },
+            // 13
+            {
+                id: 13,
+                question: "Dalam menyunting bahasa di suatu karya ilmiah, hal yang perlu diperhatikan adalah....",
+                options: ["A. plagiarisme", "B. kaidah tata tulis", "C. urutan penyajian gagasan", "D. berkenaan dengan kebenaran data"],
+                answer: 1
+            },
+            // 14
+            {
+                id: 14,
+                question: "Pernyataan yang sesuai untuk konsep membaca intensif adalah ....",
+                options: ["A. membaca bahan bacaan secara cepat", "B. membaca bahan bacaan secara sepintas", "C. membaca secara cermat dan memiliki tujuan", "D. membaca bagian-bagian tertentu materi bacaan"],
+                answer: 2
+            },
+            // 15
+            {
+                id: 15,
+                question: "Pembaca mengambil fakta-fakta seperti yang ada dalam teks atau informasi tersurat dalam teks tulis. Tahap ini memerlukan sedikit interpretasi dan pertimbangan. Pernyataan tersebut merupakan pengertian pemahaman....",
+                options: ["A. objektif", "B. subjektif", "C. literal", "D. inferensial"],
+                answer: 2
+            },
+            // 16
+            {
+                id: 16,
+                question: "Berikut ini yang merupakan contoh kegiatan membaca ekstensif adalah ....",
+                options: ["A. Pak Iwan membaca beberapa iklan penjual rumah", "B. Ira membaca beberapa berita di surat kabar", "C. Syifa baru kelas II SD tetapi sudah pandai membaca", "D. Bu Rina membacakan buku cerita binatang"],
+                answer: 1
+            },
+            // 17
+            {
+                id: 17,
+                question: "“Horras Bah!” Seorang pembicara di dalam pembukaan pidatonya menggunakan ujaran tersebut. Beberapa pendengar merasa tidak nyaman dengan ujaran tersebut mengingat pembicara sedang berbicara dalam situasi formal di hadapan beragam suku. Dalam kaitannya dengan berbicara formal pembicara menyalahi ciri dari sisi....",
+                options: ["A. penalaran", "B. gaya bahasa", "C. kalimat efektif", "D. pilihan kata"],
+                answer: 3
+            },
+            // 18
+            {
+                id: 18,
+                question: "Maksud dari pada penelitian ini sebagai upaya mengembangkan modul pengembangan kepribadian bagi siswa kelas X yang berfungsi sebagai media dalam pelaksanaan layanan bimbingan pribadi di SMA Tiga Maret (GAMA) Yogyakarta. Penulisan tujuan pada abstrak ini salah, perbaikannya adalah ....",
+                options: ["A. Ini adalah penelitian untuk siswa kelas x dalam bidang pengembangan kepribadian", "B. Penelitian ini bertujuan untuk mengembangkan modul pengembangan kepribadian bagi siswa kelas X", "C. Modul tentang pengembangan kepribadian ini untuk memudahkan penelitian siswa", "D. Penelitian ini merupakan media yang digunakan untuk membimbing siswa SMA"],
+                answer: 1
+            },
+            // 19
+            {
+                id: 19,
+                question: "Penulisan abstrak berbahasa Inggris berbeda dengan yang ditulis dalam bahasa Indonesia. Ketentuannya adalah....",
+                options: ["A. abstrak berbahasa Indonesia untuk artikel berbahasa Indonesia sedangkan abstrak berbahasa Inggris untuk artikel berbahasa Inggris", "B. abstrak berbahasa Inggris untuk artikel berbahasa Indonesia, sedangkan abstrak berbahasa Indonesia untuk artikel berbahasa Inggris", "C. abstrak berbahasa Inggris untuk artikel berbahasa Indonesia pada jurnal internasional", "D. abstrak berbahasa Indonesia untuk artikel berbahasa Inggris pada jurnal internasional"],
+                answer: 2
+            },
+            // 20
+            {
+                id: 20,
+                question: "Kegiatan berbicara formal memiliki beberapa ciri, misalnya seminar memiliki peserta yang terbatas karena ....",
+                options: ["A. tempat atau ruangan yang sempit", "B. dibatasi oleh fokus pembicaraan", "C. jumlah konsumsi yang tersedia", "D. keterbatasan waktu panitia"],
+                answer: 1
+            },
+            // 21
+            {
+                id: 21,
+                question: "Dari abstrak tersebut, deskripsi tentang hasil penelitian terdapat pada ....",
+                options: ["A. 1&2", "B. 3", "C. 4", "D. 5"],
+                answer: 3
+            },
+            // 22
+            {
+                id: 22,
+                question: "Saya sangatlah mencintai demokrasi. Tapi apalah daya, saya hanyalah rakyat biasa. Wajah saya tak akan mungkin dimuat di dalam koran. Wajah saja tak dikenali oleh banyak orang. Perjuangan yang saya lakukan mungkin hanya sebatas tingkat RT saja. Berdasarkan alur komunikasi dalam berbicara, kegiatan berbicara tokoh “saya” dalam kutipan teks tersebut termasuk ragam bicara ....",
+                options: ["A. monolog", "B. dialog", "C. polilog", "D. retoris"],
+                answer: 0
+            },
+            // 23
+            {
+                id: 23,
+                question: "Sebelum melakukan kegiatan berbicara, pembicara menyiapkan persoalan yang diperbincangkan, membuat daftar pertanyaan, menentukan arah permasalahan yang digali, dan menentukan narasumber. Kegiatan tersebut merupakan langkah persiapan pada kegiatan berbicara yaitu ....",
+                options: ["A. wawancara", "B. diskusi kelompok", "C. debat", "D. ceramah"],
+                answer: 0
+            },
+            // 24
+            {
+                id: 24,
+                question: "Abstrak proposal dibuat secara berbeda dengan abstrak hasil penelitian. Abstrak artikel berbeda dengan abstrak laporan penelitian. Hal tersebut menunjukkan bahwa abstrak disusun ......",
+                options: ["A. representatif", "B. berdiri sendiri", "C. jelas", "D. sesuai tujuan"],
+                answer: 3
+            },
+            // 25
+            {
+                id: 25,
+                question: "Contoh isi dari simpulan suatu makalah adalah....",
+                options: ["A. Dari hasil penelitian ini diharapkan masih ada keberlanjutan penelitian guna memperkuat teori Brownson.", "B. Jumlah pengguna media sosial di kalangan anak usia sekolah dasar makin meningkat karena pengaruh lingkungan.", "C. Penelitian ini membahas tentang bagaimana korelasi antara penggunaan dawai dan kedudukan sosial.", "D. Setelah dirumuskan masalahnya, dapat diketahui tujuan penelitian yaitu mendeskripsikan tingkat kedewasaan dilihat dari pemahaman berita hoaks."],
+                answer: 1
+            },
+            // 26
+            {
+                id: 26,
+                question: "Berikut ini contoh kalimat ilmiah yang memiliki ciri-ciri kehematan....",
+                options: ["A. Penelitian ini mengenai tentang kepedulian masyarakat pesisir pantai Selatan terhadap lingkungan.", "B. Omnibus law merupakan suatu metode untuk merangkum beberapa hukum-hukum menjadi satu topik atau tema.", "C. Dari hasil penelitian ini, diharapkan dapat menjadi referensi bagi untuk penelitian selanjutnya.", "D. Kemandirian belajar pada mahasiswa Universitas Terbuka masih dinilai kurang."],
+                answer: 1
+            },
+            // 27
+            {
+                id: 27,
+                question: "Seorang motivator di depan khalayak menyatakan bahwa “Katanya mau punya hidup enak kok masih hitung-hitungan buat investasi otak?” Pernyataan ini menyadarkan pendengar bahwa perlunya mengikuti workshop pelatihan otak yang dilatih oleh sang motivator. Dilihat dari tujuan motivator menyatakan itu maka ragam berbicara motivator tersebut adalah....",
+                options: ["A. Argumentatif", "B. Persuasif", "C. Eksposif", "D. Deskriptif"],
+                answer: 1
+            },
+            // 28
+            {
+                id: 28,
+                question: "Mobil dengan harga angsuran 1,6 juta adalah ....",
+                options: ["A. xenia air bag", "B. sirion", "C. grand max", "D. luxio"],
+                answer: 2
+            },
+            // 29
+            {
+                id: 29,
+                question: "Salah satu presentasi yang baik adalah....",
+                options: ["A. dibuka dengan suara yang keras dan antusias", "B. menampilkan slide yang modern", "C. menyampaikan materi dengan meyakinkan", "D. menghadapi sesi tanya jawab dengan santai"],
+                answer: 2
+            },
+            // 30
+            {
+                id: 30,
+                question: "Contoh penggunaan pengembangan teknik analogi adalah . . .",
+                options: ["A. Lembaga pendidikan dapat disetarakan dengan rumah makan. Jika rumah makan melayani konsumen untuk memperoleh makanan, lembaga pendidikan melayani peserta didik dalam menimba pengetahuan. Jika rumah makan dikenal masyarakat dengan pelayanannya yang baik dan makanannya yang lezat, lembaga pendidikan akan dikenal masyarakat sebagai lembaga pendidikan yang berkualitas.", "B. Dalam karang-mengarang atau tulis-menulis dituntut beberapa kemampuan, yakni kemampuan yang berhubungan dengan kebahasaan dan kemampuan pengembangan atau penyajian. Kemampuan kebahasaan meliputi penguasaan terhadap unsur-unsur bahasa sedangkan kemampuan menulis meliputi penguasaan terhadap kaidah-kaidah penulisan.", "C. Pantun dan syair memiliki beberapa perbedaan. Pertama, pantun berasal dari tanah Nusantara, syair berasal dari Jazirah Arab. Kedua, pantun dibangun dari sampiran dan isi, syair dibangun dari isi saja. Ketiga, pantun bersajak a-b-a-b, syair bersajak a-a-a-a.", "D. Sejak semula perencanaan penggalian Terusan Panama dihadapkan pada tiga masalah besar, yakni (1) politik, (2) geologi, dan (3) sosial. Ketiga masalah itu dipaparkan berikut."],
+                answer: 0
+            },
+            // 31
+            {
+                id: 31,
+                question: "“Suasana di rumahnya sangat sepi sekali.” Kalimat tersebut termasuk kalimat tidak efektif. Perbaikan kalimat tersebut adalah....",
+                options: ["A. Suasana rumahnya sepi.", "B. Suasana di rumahnya sepi.", "C. Suasana rumahnya sepi sekali.", "D. Suasana di rumahnya sangat sepi."],
+                answer: 1
+            },
+            // 32
+            {
+                id: 32,
+                question: "Ikhtisar atau ringkasan dari teks laporan penelitian atau artikel disebut ....",
+                options: ["A. abstrak", "B. sinopsis", "C. simpulan", "D. rangkuman"],
+                answer: 0
+            },
+            // 33
+            {
+                id: 33,
+                question: "Selain latar belakang, rumusan masalah, metode penelitian, dan hasil penelitian, isi abstrak juga harus memuat....",
+                options: ["A. pembahasan penelitian", "B. daftar pustaka", "C. simpulan penelitian", "D. nama dan jabatan peneliti"],
+                answer: 2
+            },
+            // 34
+            {
+                id: 34,
+                question: "Perhatikan kalimat berikut! Penulis buku ini bernama lengkap Dr Syamsul Wahyu, MA. Terdapat kesalahan penerapan ejaan pada kalimat tersebut, perbaikannya adalah....",
+                options: ["A. Penulis buku ini bernama lengkap Dr Syamsul Wahyu, MA", "B. Penulis buku ini bernama lengkap Dr. Syamsul Wahyu, M.A.", "C. Penulis buku ini bernama lengkap DR. Syamsul Wahyu, M.A.", "D. Penulis buku ini bernama lengkap dr Syamsul Wahyu, MA"],
+                answer: 1
+            },
+            // 35
+            {
+                id: 35,
+                question: "Berikut ini yang merupakan pengertian paragraf adalah ....",
+                options: ["A. unsur atau satuan bahasa terkecil yang dapat berdiri sendiri", "B. gabungan dua kata atau lebih yang bersifat nonpredikatif", "C. suatu kumpulan dari kesatuan pikiran yang kedudukanya lebih tinggi dan lebih luas daripada kalimat", "D. kata atau rangkaian kata yang dapat berdiri sendiri dan menyatakan makna yang lengkap"],
+                answer: 2
+            },
+            // 36
+            {
+                id: 36,
+                question: "Andi menyimak penjelasan dosen lalu menyalin bagian-bagian yang dianggapnya penting. Keterampilan berbahasa yang diterapkan Andi adalah keterampilan berbahasa ....",
+                options: ["A. tulis-lisan", "B. lisan-tulis", "C. tulis-lisan-tulis", "D. lisan-tulis-lisan"],
+                answer: 1
+            },
+            // 37
+            {
+                id: 37,
+                question: "Satu dari beberapa alasan bahasa Melayu dipilih sebagai dasar lahirnya bahasa Indonesia adalah....",
+                options: ["A. Suku Melayu merupakan suku bangsa terbesar di Indonesia", "B. Bahasa Melayu milik bangsa Indonesia", "C. Bahasa Melayu menjadi bahasa perhubungan atau lingua franca", "D. Suku bangsa Melayu pada umumya para bangsawan"],
+                answer: 2
+            },
+            // 38
+            {
+                id: 38,
+                question: "Piranti kohesi biasanya terdapat pada paragraf yang baik. Yang dimaksud dengan piranti kohesi adalah....",
+                options: ["A. alat untuk melekatkan paragraf satu dengan paragraf yang lain agar menjadi satu wacana utuh", "B. pikiran yang menjelaskan gagasan utama agar timbul pengertian yang serasi di dalam paragraf", "C. bentuk-bentuk bahasa yang menghubungkan antarunsur sehingga terbentuk satu pengertian", "D. bagian dari paragraf yang menjadi pusat gagasan atau ide pokok"],
+                answer: 2
+            },
+            // 39
+            {
+                id: 39,
+                question: "Kegiatan menyimak berikut ini yang membutuhkan keterampilan menyimak interaktif adalah ....",
+                options: ["A. menonton sinetron", "B. menonton berita di televisi", "C. menyimak pidato presiden", "D. wawancara dengan guru teladan"],
+                answer: 3
+            },
+            // 40 (tidak ada pilihan di file, kita buat dummy, jawaban default 0)
+            {
+                id: 40,
+                question: "“Hasil pekerjaan kamu hari ini lebih bagus dari kemarin.” Kalimat di atas mengandung kesalahan pilihan kata, yaitu kata .... (soal tidak lengkap)",
+                options: ["A. (tidak tersedia)", "B. (tidak tersedia)", "C. (tidak tersedia)", "D. (tidak tersedia)"],
+                answer: 0
+            },
+            // 41
+            {
+                id: 41,
+                question: "Kekuatan perbicara formal memiliki tahapan-tahapan tertentu. Oleh sebab itu, kegiatan berbicara memerlukan persiapan. Piranti kohesi berupa konjungsi pada paragraf di atas terdapat pada frase adalah....",
+                options: ["A. berbicara formal", "B. oleh sebab itu", "C. kegiatan berbicara", "D. memerlukan persiapan"],
+                answer: 1
+            },
+            // 42
+            {
+                id: 42,
+                question: "Keterampilan berbahasa bersifat reseptif dan produktif. Contoh kegiatan berbahasa yang bersifat reseptif adalah ....",
+                options: ["A. Kakak sedang mengerjakan tugas kuliah.", "B. Adik sedang membaca buku cerita.", "C. Saya menyusun proposal penelitian.", "D. Ayah akan mengikuti rapat manajemen kantor."],
+                answer: 1
+            },
+            // 43
+            {
+                id: 43,
+                question: "Penulis karya ilmiah tidak boleh mencuri ide orang lain, menyembunyikan salah satu bagian dari prosedur penelitian, dan tidak mencantumkan nama anggota lain yang ikut dalam penelitian. Hal tersebut menjelaskan etika dalam menulis karya ilmiah berupa....",
+                options: ["A. hal buruk yang tidak boleh dilakukan", "B. kejujuran", "C. menghargai hak orang lain", "D. bertanggung jawab"],
+                answer: 1
+            },
+            // 44
+            {
+                id: 44,
+                question: "Pencurian proses, objek dan/atau hasil dalam mengajukan usul penelitian, melaksanakannya, menilainya dan dalam melaporkan hasil-hasil suatu penelitian, seperti pencurian gagasan, pemikiran, proses, objek dan hasil penelitian, baik dalam bentuk data atau kata-kata, termasuk bahan yang diperoleh melalui penelitian terbatas (bersifat rahasia), usulan rencana penelitian dan naskah orang lain tanpa menyatakan penghargaan. Pengertian tersebut menjelaskan istilah....",
+                options: ["A. plagiat", "B. plagiarisme", "C. plagiator", "D. duplikasi"],
+                answer: 1
+            },
+            // 45
+            {
+                id: 45,
+                question: "Bahasa itu memiliki fungsi, misal ada kalimat “Saya hari ini siap beraktivitas” atau “Tolong saya ditegur jika melakukan kesalahan.” Dari kedua contoh tersebut, dapat didefinisikan bahasa memiliki fungsi, yaitu….",
+                options: ["A. hanya dapat dimengerti oleh diri sendiri dan orang lain", "B. bunyi yang teratur dan tersistem sehingga harmonis dan dapat dicerna", "C. sebagai alat yang digunakan untuk berinteraksi dengan diri sendiri dan orang lain", "D. memiliki kelengkapan fungsi kalimat seperti subjek, predikat, dan objek"],
+                answer: 2
+            },
+            // 46
+            {
+                id: 46,
+                question: "Berikut ini adalah bentuk kalimat efektif….",
+                options: ["A. Prinsip kerja sama merupakan ide yang dikemukakan grice", "B. Dia mengatakan bahwa prinsip kerjasama berfungsi untuk mengatur tuturan", "C. Apa yang harus diktatakan oleh peserta dalam aktifitas bertutur?", "D. Sebelum Anda melanjutkan pembelajaran ini, praktikkan ilmu yang sudah Anda dapatkan!"],
+                answer: 3
+            },
+            // 47
+            {
+                id: 47,
+                question: "Bahasa memberi gambaran secara rinci apa-apa yang disampaikan. Pernyataan tersebut menjelaskan bahasa berfungsi ….",
+                options: ["A. sinyal", "B. deskriptif", "C. argumentatif", "D. ekspresif"],
+                answer: 1
+            },
+            // 48
+            {
+                id: 48,
+                question: "Cap cip cup terbang kurcup; beli kecap buat bang Ucup. Permainan kata seperti contoh tersebut merupakan sifat bahasa yaitu….",
+                options: ["A. dinamis", "B. manusiawi", "C. indah", "D. variatif"],
+                answer: 2
+            },
+            // 49
+            {
+                id: 49,
+                question: "Memiliki niat yang baik merupakan satu cara menghindari plagiarisme, maksudnya adalah ....",
+                options: ["A. penulis tidak berniat menjual hasil karyanya", "B. penulis akan memberikan hasil karyanya kepada orang lain", "C. penulis akan berlaku jujur dalam berkarya", "D. penulis akan banyak membaca untuk mendukung tulisannya"],
+                answer: 2
+            },
+            // 50
+            {
+                id: 50,
+                question: "Kutipan pada penelitiannya diambil daripada jurnal bertaraf internasional. Penggunaan kata ‘daripada’ pada kalimat di atas salah. Kata yang tepat adalah....",
+                options: ["A. oleh", "B. dari", "C. pada", "D. dalam"],
+                answer: 1
+            },
+            // 51
+            {
+                id: 51,
+                question: "Berikut ini merupakan karya cipta yang dilindungi Undang-Undang hak cipta Nomor 19 Tahun 2002 Pasal 12 ayat 1, kecuali ....",
+                options: ["A. setiap karya seni", "B. alat peraga pendidikan", "C. sinematografi", "D. pengumuman"],
+                answer: 3
+            },
+            // 52
+            {
+                id: 52,
+                question: "Pemerintah melalui Permendiknas Nomor 17 pasal 1 ayat 6 telah memutuskan bahwa karya ilmiah wajib memenuhi kriteria: teliti, terpercaya, terbukti, jujur, dan bebas. Yang dimaksud bebas di sini adalah....",
+                options: ["A. seorang peneliti dapat secara bebas menyimpulkan hasil penelitiannya sesuai dengan kehendaknya", "B. pemerintah bebas menilai hasil penelitian yang dianggap tidak loyal dengan pemerintah", "C. hasil penelitian benar-benar sesuai dengan prosedur ilmiah tanpa dipengaruhi oleh pihak manapun", "D. pemerintah membebaskan peneliti untuk menuliskan karyanya tanpa peran serta pihak manapun"],
+                answer: 2
+            },
+            // 53
+            {
+                id: 53,
+                question: "Pembacaan berita di televisi nasional menggunakan bahasa Indonesia dan dapat dipahami oleh berjuta-juta masyarakat di semua provinsi. Hal ini menandakan bahwa bahasa memiliki fungsi sebagai….",
+                options: ["A. lambang kebanggaan nasional", "B. lambang identitas nasional", "C. alat komunikasi antaretnik", "D. alat pemersatu bangsa"],
+                answer: 3
+            },
+            // 54
+            {
+                id: 54,
+                question: "Bahasa Indonesia mulai digunakan sebagai bahasa pengantar di semua tingkat pendidikan yaitu pada masa ....",
+                options: ["A. penjajahan Inggris", "B. penjajahan Belanda", "C. penjajahan Jepang", "D. penjajahan Portugis"],
+                answer: 2
+            },
+            // 55
+            {
+                id: 55,
+                question: "Banjir sudah menjadi hal yang biasa di Kota Jakarta, hal tersebut disebabkan oleh banyak faktor. Pertama, sungai atau saluran-saluran irigasi tidak berfungsi dengan baik. Kedua, pendangkan sangat dan sultinya proses normalisasi sungai. Ketiga, kurang pedulinya warga dan para pengusaha terhadap lingkungan dengan budaya mereka membuang sampah dan limbah di sungai. Terakhir, pembangunan gedung, jalan, dan bangunan lainnya yang membuat tanah susah menyerap air, selain itu pepohonan hijau juga menjadi berkurang dan menyebabkan keseimbangan alam terganggu sehingga menjadi banjir. Ide pokok dari paragraf tersebut adalah ....",
+                options: ["A. banjir di Jakarta", "B. penyebab banjir di Jakarta", "C. banjir sudah menjadi hal yang biasa di Jakarta", "D. Penyebab keseimbangan alam terganggu yang menyebabkan banjir"],
+                answer: 1
+            },
+            // 56
+            {
+                id: 56,
+                question: "Manakah yang menunjukkan contoh membaca skinning? (skimming)",
+                options: ["A. Mirza sedang mencari testimoni tentang catering yang akan dipillhnya melalui google", "B. Andi membuka dan membaca kata yang dicaringa dari kamus dan dituliskannya", "C. Nadia membaca novel yang baru dibelinya dengan penuh perasaan", "D. Wita membaca puisi berulang-ulang untuk persiapan lomba membaca puisi"],
+                answer: 0 // pilihan terbaik
+            },
+            // 57 (tidak lengkap, dummy)
+            {
+                id: 57,
+                question: "Soal 57 tidak lengkap dalam file.",
+                options: ["A. -", "B. -", "C. -", "D. -"],
+                answer: 0
+            },
+            // 58
+            {
+                id: 58,
+                question: "Pembaca menentukan tujuan membaca yang dituntun oleh pertanyaan-pertanyaan yang dibuat sendiri, pada teknik SG3R tahap ini terdapat pada tahap ….",
+                options: ["A. survey", "B. question", "C. recite", "D. review"],
+                answer: 1
+            },
+            // 59
+            {
+                id: 59,
+                question: "Ketika pembaca sudah menemukan informasi atau pengetahuan namun dirasa belum cukup menguasai kemudian ia berusaha mencari lagi informasi sesuai keinginannya, dalam Teknik KWLH tahap ini merupakan tahap membaca….",
+                options: ["A. know", "B. want", "C. learned", "D. how"],
+                answer: 1
+            },
+            // 60
+            {
+                id: 60,
+                question: "Isi yang terdapat pada pendahuluan sebuah karya ilmiah adalah….",
+                options: ["A. abstrak", "B. tujuan penelitian", "C. pembahasan", "D. simpulan"],
+                answer: 1
+            },
+            // 61
+            {
+                id: 61,
+                question: "Contoh penggunaan bahasa berikut yang menunjukkan fungsi bahasa Indonesia sebagai bahasa resmi negara adalah ….",
+                options: ["A. penggunaan bahasa Indonesia dalam surat-surat resmi di pemerintahan pusat maupun daerah", "B. penggunaan bahasa Indonesia pada saat berkomunikasi dengan masyarakat antaretnis", "C. penggunaan bahasa Indonesia pada seminar-seminar akademik", "D. penggunaan bahasa Indonesia pada kegiatan di tingkat internasional"],
+                answer: 0
+            },
+            // 62
+            {
+                id: 62,
+                question: "Menyunting adalah....",
+                options: ["A. memperbaiki tulisan yang akan dicetak agar menarik minat pembaca", "B. membantu para penulis agar tulisan yang dihasilkan berharga tinggi", "C. menyatukan berbagai tulisan agar menjadi tulisan yang padu dan komersil", "D. menyiapkan naskah siap cetak/terbit dengan memperhatikan segi sistematika penyajian, isi, dan bahasa"],
+                answer: 3
+            },
+            // 63
+            {
+                id: 63,
+                question: "Menyunting isi merupakan salah satu hal yang perlu diperhatikan oleh penyunting. Menyunting isi berkaitan dengan ....",
+                options: ["A. pengorganisasian sajian", "B. kebenaran hal yang ditulis", "C. kaidah tata tulis", "D. kaidah bahasa"],
+                answer: 1
+            },
+            // 64
+            {
+                id: 64,
+                question: "Pernyataan berikut yang sesuai dengan pengertian membaca ekstensif adalah ....",
+                options: ["A. membaca secara cermat untuk memperoleh secara rinci informasi yang terdapat dalam teks", "B. membaca yang dilakukan untuk menguasai pemahaman dasar dan pemahaman khusus", "C. membaca cepat untuk memperoleh informasi secara umum yang terdapat pada teks", "D. membaca yang disusun secara terencana, sistematis, dan praktis"],
+                answer: 2
+            },
+            // 65
+            {
+                id: 65,
+                question: "Pemahaman objektif di dalam kegiatan membaca adalah kemampuan menemukan ....",
+                options: ["A. informasi tentang penulis di halaman akhir buku", "B. fakta-fakta yang terdapat dalam bacaan", "C. pesan yang terkandung di dalam bacaan", "D. berbagai sumber pada bagian daftar pustaka"],
+                answer: 1
+            },
+            // 66
+            {
+                id: 66,
+                question: "Kegiatan membaca manakah yang menunjukkan kegiatan membaca intensif?",
+                options: ["A. Seorang pembaca berita sedang menyiarkan acara berita malam.", "B. Seorang seniman sedang membacakan puisi karyanya di pentas.", "C. Seorang sastrawan membaca novel yang akan dijadikan skenario film.", "D. Seorang anak SD kelas satu sedang membaca bersuara keras."],
+                answer: 2
+            },
+            // 67
+            {
+                id: 67,
+                question: "Pembicara dalam kegiatan berbicara formal menunjukkan ciri khasnya sendiri. Dalam hal ini pembicara memanfaatkan ....",
+                options: ["A. bahasa baku", "B. efektivitas kalimat", "C. gaya bahasa retoris", "D. diksi"],
+                answer: 3
+            },
+            // 68
+            {
+                id: 68,
+                question: "Jika diperhatikan terdapat kesalahan pada abstrak tersebut, di antaranya adalah....",
+                options: ["A. latar belakang terlalu panjang", "B. tidak ada rumusan masalah", "C. pembahasan terlalu singkat", "D. simpulan tidak terwakilkan"],
+                answer: 0
+            },
+            // 69
+            {
+                id: 69,
+                question: "Untuk memublikasikan sebuah artikel ke dalam sebuah jurnal, penerbit akan meminta penulisan abstrak dalam Bahasa Indonesia atau Bahasa Inggris. Abstract dalam bahasa Indonesia digunakan dalam jurnal ....",
+                options: ["A. luar negeri bertaraf regional", "B. dalam negeri bertaraf internasional", "C. dalam negeri terakreditasi", "D. dalam negeri bertaraf regional"],
+                answer: 2
+            },
+            // 70
+            {
+                id: 70,
+                question: "Ciri diskusi kelompok salah satunya adalah....",
+                options: ["A. melibatkan seluruh peserta", "B. ada dua pihak yang bertentangan", "C. bertujuan mencari kemenangan", "D. moderator berperan sebagai penengah"],
+                answer: 0
+            },
+            // 71
+            {
+                id: 71,
+                question: "“Berdasarkan seluruh kasus didapatkan bahwa penderita penyakit kulit infeksi terbanyak adalah laki-laki pada kelompok umur 25 — 44 tahun dan bekerja di bidang pertanian”. Kalimat tersebut merupakan bagian sebuah abstrak yaitu ....",
+                options: ["A. latar belakang", "B. tujuan penelitian", "C. metode penelitian", "D. hasil penelitian"],
+                answer: 3
+            },
+            // 72
+            {
+                id: 72,
+                question: "Mahasiswa Universitas Terbuka berdiskusi mengenai efektivitas penanggulangan banjir. Mereka berbicara dengan banyak partisipan. Kegiatan tersebut merupakan contoh ragam berbicara berdasarkan alur komunikasi yaitu ragam berbicara.....",
+                options: ["A. polilog", "B. monolog", "C. dialog", "D. epilog"],
+                answer: 0
+            },
+            // 73
+            {
+                id: 73,
+                question: "Amisa diundang menjadi pembicara pada suatu seminar. Ia harus mempersiapkannya dengan baik. Selain tema yang sudah dia tentukan masih ada pekerjaan lain di antaranya sebagai berikut, kecuali ....",
+                options: ["A. berlatih di depan cermin agar tidak demam panggung saat tampil", "B. mengumpulkan bahan yang berhubungan dengan tema", "C. menyeleksinya agar dapat bahan sesuai keloutuhan", "D. mengorganisasikannya dalam bentuk kerangka"],
+                answer: 0
+            },
+            // 74
+            {
+                id: 74,
+                question: "Syarat abstrak yang baik adalah representatif, maksudnya adalah ....",
+                options: ["A. setiap informasi yang terdapat dalam abstrak harus berdasarkan fakta yang ada dalam laporan lengkap", "B. abstrak harus menginformasikan hasil penelitian pada orang lain dalam bentuk karya ilmiah tersebut", "C. abstrak harus disusun dengan memperhatikan kejelasan gagasan dengan bahasa yang baku", "D. abstrak harus disusun sesingkat mungkin tanpa menghilangkan bagian-bagian penting"],
+                answer: 3
+            },
+            // 75
+            {
+                id: 75,
+                question: "Berdasarkan hasil riset yang kami lakukan, minat membaca buku masyarakat di daerah ini sangat minim. Tidak adanya fasilitas peminjaman buku bagi penduduk menjadi faktor utama kecilnya minat baca. Hal ini sangat di sayangkan karena di era digital seperti ini masih ada sebuah desa yang tidak peduli dengan kebiasaan membaca. Contoh paragraf di atas menggambarkan isi dari sebuah ....",
+                options: ["A. simpulan", "B. saran", "C. latar belakang", "D. buku"],
+                answer: 0
+            },
+            // 76
+            {
+                id: 76,
+                question: "Contoh kalimat efektif yang memenuhi syarat kehematan dalam karya ilmiah adalah ....",
+                options: ["A. Parameter percobaan dalam penelitian yang digunakan untuk menjawab hipotesis penelitian terdiri dari dua parameter, yaitu parameter utama dan parameter penunjang", "B. Parameter percobaan yang digunakan untuk menjawab hipotesis penelitian ini yaitu, parameter utama dan parameter penunjang", "C. Parameter percobaan yang terdapat dalam penelitian yang dilakukan terdiri dari dua parameter, yaitu parameter utama dan parameter penunjang", "D. Parameter percobaan penelitian yang digunakan dalam penelitian ini dibedakan menjadi dua, yaitu parameter utama dan parameter penunjang"],
+                answer: 1
+            },
+            // 77
+            {
+                id: 77,
+                question: "Perhatikan Pak Amin yang sedang menceritakan putranya yang baru lahir. “Anakku itu guanteng kayak bapakuya. Warna kullinya putih, rambutnya hitam legam, bulu matanya panjang. Nanti waktu akikah kalian saya undang” Dilibat dari tujuan ragam berbicara, ujaran Pak Amin tergolong ragam atau jenis ....",
+                options: ["A. persuasif", "B. argumentatif", "C. ekspositif", "D. deskriptif"],
+                answer: 3
+            },
+            // 78
+            {
+                id: 78,
+                question: "Bacalah paragraf berikut dengan teknik skimming! Kemacetan telah menjadi hal yang biasa di Jakarta. Kemacetan tersebut disebabkan oleh beberapa faktor, di antara lain. Pertama, jumlah kendaraan yang ada tidak seimbang dengan luasnya jalan. Kedua, kurangnya rasa disiplin untuk semua pengguna jalan raya. Ketiga, munculnya tempat-tempat yang mengganggu lalu lintas seperti pasar, rel kereta api, halte yang tidak difungsikan, banjir, pedagang kaki lima, dan sebagainya. Yang terakhir, tidak tegasnya aparat yang berwenang dalam menindak para pelanggar lalu lintas. Berdasarkan wacana tersebut, topik dari paragraf tersebut adalah ....",
+                options: ["A. faktor penyebab kemacetan di Jakarta", "B. kemacetan telah menjadi hal yang biasa di Jakarta", "C. kurangnya kedisipliman pengguna jalan", "D. kurang tegasnya aparat yang berwenang menindak pelanggaran lalu lintas"],
+                answer: 0
+            },
+            // 79
+            {
+                id: 79,
+                question: "Presenter yang baik memiliki ciri sebagai berikut, kecuali ...",
+                options: ["A. santai, sopan, dan tidak terburu-buru", "B. selalu melihat jam agar tepat waktu", "C. terjadi interaksi/memandang ke semua arah", "D. intonasi dan bahasa tubuh"],
+                answer: 1
+            },
+            // 80
+            {
+                id: 80,
+                question: "Bali adalah nama sebuah pulau sekaligus provinsi yang ada di kawasan Indonesia tengah. Pulau yang satu ini dikenal dengan kecantikan alannya dan juga budayaanya. Kawasan ini juga satu-satunya tempat yang dihuni oleh mayoritas orang Hindu yang ada di Indonesia. Ada banyak yang bisa dipelajari tentang Bali. Bali menawarkan pengetahuan tentang budaya, keindahan alam dan juga pengetahuan tentang beberapa masyarakat. Teknik pengembangan yang digunakan dalam tulisan tersebut adalah teknik ....",
+                options: ["A. pemberian contoh", "B. definisi", "C. kontras", "D. analogi"],
+                answer: 1
+            },
+            // 81
+            {
+                id: 81,
+                question: "Perhatikan kalimat berikut! Baik mahasiswa lama atau mahasiswa baru harus mematuhi peraturan yang berlaku. Kalimat tersebut bukan kalimat efektif, perbaikannya adalah ....",
+                options: ["A. Seluruh mahasiswa harus mematuhi peraturan.", "B. Mahasiswa lama atau mahasiswa baru harus mematuhi peraturan.", "C. Mahasiswa lama dan mahasiswa baru harus mematuhi peraturan.", "D. Seluruh mahasiswa baru mendapat perlakuan yang sama."],
+                answer: 2
+            },
+            // 82
+            {
+                id: 82,
+                question: "Pengertian abstrak yang paling tepat adalah.....",
+                options: ["A. ringkasan bagian-bagian yang penting sebuah laporan penelitian", "B. bentuk yang dipadatkan dari satuan tulisan yang lebih panjang", "C. karangan yang berisi bagian-bagian inti atau garis besar karangan", "D. ringkasan dari sebuah karangan atau karya sastra"],
+                answer: 0
+            },
+            // 83
+            {
+                id: 83,
+                question: "Sebuah abstrak berisi ...",
+                options: ["A. latar belakang penulisan", "B. seluruh bagian inti karya ilmiah", "C. metode atau cara pengambilan data", "D. uraian hasil penelitian"],
+                answer: 1 // pilihan terbaik
+            },
+            // 84
+            {
+                id: 84,
+                question: "Kemampuan membaca intensif sangat penting dimiliki mahasiswa. Kemampuan ini dapat mendukung keberhasilan dalam study. Kesalahan ejaan pada kalimat tersebut pada penggunaan kata....",
+                options: ["A. intensif", "B. dapat", "C. dalam", "D. study"],
+                answer: 3
+            },
+            // 85
+            {
+                id: 85,
+                question: "Syarat suatu paragraf yang baik adalah memiliki kesatuan, maksudnya adalah paragraf yang memiliki....",
+                options: ["A. hubungan makna antarkalimat", "B. ketepatan peranti kohesi", "C. keserasian antargagasan", "D. tidak terdapat kalimat sumbang"],
+                answer: 3
+            },
+            // 86
+            {
+                id: 86,
+                question: "Pada saat kita melakukan dialog atau wawancara akan terlihat hubungan dua keterampilan berbahasa, yaitu keterampilan ....",
+                options: ["A. menyimak dan menulis", "B. menyimak dan membaca", "C. berbicara dan menyimak", "D. berbicara dan membaca"],
+                answer: 2
+            },
+            // 87
+            {
+                id: 87,
+                question: "Berikut ini merupakan beberapa alasan, mengapa bahasa melayu menjadi cikal bakal bahasa Indonesia, kecuali ....",
+                options: ["A. bahasa Melayu jumlah penutunya lebih banyak dibandingkan bahasa daerah lainnya yang ada di nusantara", "B. bahasa Melayu memiliki sifat sederhana, tidak mengenal tingkatan-tingkatan bahasa.", "C. bahasa Melayu merupakan bahasa tertua di nusantara", "D. (tidak lengkap)"],
+                answer: 2
+            },
+            // 88
+            {
+                id: 88,
+                question: "Penjelasan yang paling tepat berkaitan dengan istilah kohesi adalah....",
+                options: ["A. hubungan makna antarkalimat tidak mendukung gagasan paragraf", "B. gagasan-gagasan yang terkandung dalam wacana berdiri sendiri", "C. keserasian hubungan antarunsur dalam wacana", "D. hubungan yang mengikat makna ujaran dalam wacana"],
+                answer: 2
+            },
+            // 89
+            {
+                id: 89,
+                question: "Ashkan menyimak pertanyaan guru dan menjawabnya dengan baik. Kegiatan menyimak tersebut merupakan contoh kegiatan menyimak ....",
+                options: ["A. interaktif", "B. noninteraktif", "C. dua arah", "D. multiarah"],
+                answer: 0
+            },
+            // 90
+            {
+                id: 90,
+                question: "Perhatikan paragraf di bawah ini! “Salah satu bidang penelitian yang memengaruhi perkembangan metode naturalistik ialah etnografi. Etnografi bertujuan untuk mendeskripsikan suatu kebudayaan, terutama untuk memahami cara hidup kelompok manusia ditujau pada segi pandangan anggota- anggotanya” Tentukan kesalahan pemilihan kata pada paragraf itu!",
+                options: ["A. “memengaruhi” seharusnya “mempengaruhi”", "B. “ialah” seharusnya “adalah”", "C. “bertujuan untuk” seharusnya “bertujuan bagi”", "D. “ditinjau pada” seharusnya “ditinjau dari”"],
+                answer: 3
+            },
+            // 91
+            {
+                id: 91,
+                question: "Sebagian besar rumah-rumah di Kalimantan didirikan di tepi sungai. Bahkan, ada kampung di tengah laut yang dangkal. Di dalam kalimat tersebut, kata yang berfungsi sebagai konjungsi antarkalimat adalah...",
+                options: ["A. sebagian besar", "B. rumah-rumah", "C. bahkan", "D. yang"],
+                answer: 2
+            },
+            // 92
+            {
+                id: 92,
+                question: "Pada perlombaan membaca cerpen, Anita memperoleh juara I. Hal ini menunjukkan bahwa Anita memiliki keterampilan berbahasa ....",
+                options: ["A. tulis – produktif", "B. tulis – reseptif", "C. lisan – Produktif", "D. lisan – Reseptif"],
+                answer: 2
+            },
+            // 93
+            {
+                id: 93,
+                question: "Menulis karya apa pun bentuknya terlebih tulisan ilmiah harus memperhatikan etika. Berikut ini adalah etika dalam menulis karya ilmiah, kecuali….",
+                options: ["A. harus jujur, terbuka, dan bertanggung jawab", "B. tidak menggunakan rujukan dari penulis lain", "C. tidak mencuri karya orang lain", "D. tidak mengabalkan/menyembunyikan hak orang lain"],
+                answer: 1
+            },
+            // 94
+            {
+                id: 94,
+                question: "Tahukah Anda, bahwa plagiarisme itu dilarang, karena merupakan hal berikut, kecuali....",
+                options: ["A. penijplakan yang melanggar hak cipta", "B. mencuri karangan orang lain dan mengakui sebagai karangan sendiri", "C. mengutip karangan orang lain tanpa seizin penulisnya", "D. melakukan kegiatan menulis berkolaborasi dengan penulis lain"],
+                answer: 3
+            },
+            // 95
+            {
+                id: 95,
+                question: "Dua orang berbicara saling bersahutan terlihat sangat akrab. Kegiatan tersebut menunjukkan hakikat bahasa sebagai....",
+                options: ["A. ujaran", "B. sistem", "C. makna", "D. kata"],
+                answer: 0
+            },
+            // 96
+            {
+                id: 96,
+                question: "Kalimat berikut yang merupakan kalimat efektif dalam karya ilmiah adalah.....",
+                options: ["A. Bab I berisi bagian pendahuluan.", "B. Kegiatannya meliputi pembelian buku, membuat majalah dinding, dan mengatur tataletaknya.", "C. Mahasiswa perguruan tinggi yang terkenal itu menerima hadiah.", "D. Bab II membicarakan isi atau bahasa."],
+                answer: 0
+            },
+            // 97
+            {
+                id: 97,
+                question: "Seorang guru menyatakan bahwa hari ini panas sekali. Pernyataan tersebut menunjukkan bahasa berfungsi sebagai....",
+                options: ["A. Alat meminta", "B. Alat wicara", "C. Alat transaksi", "D. Alat ekspresi"],
+                answer: 3
+            },
+            // 98
+            {
+                id: 98,
+                question: "Di dalam karya sastra atau syair lagu, kita sering menemukan paduan-paduan bunyi yang menyenangkan ketika didengar. Hal ini menunjukan bahwa bahasa memiliki sifat....",
+                options: ["A. produktif", "B. dinamis", "C. variatif", "D. estetis"],
+                answer: 3
+            },
+            // 99
+            {
+                id: 99,
+                question: "Untuk menghindari plagiarisme yang dapat kita lakukan adalah....",
+                options: ["A. jangan mengutip apapun dari karya orang lain", "B. jangan mengutip lebih dari dua kata", "C. Jika akan mengutip rujukan, wajib mendapatkan izin dari penulis yang karyanya akan dikuti", "D. tuliskan nama penulis yang kita kutip lengkap beserta tanggal, tahun, dan halaman"],
+                answer: 3
+            },
+            // 100
+            {
+                id: 100,
+                question: "Interaksi pembelajaran sangat bergantung di tingkat intensitas tuturan antara pendidikan dengan peserta didik.... Perbaikan kata yang digarisbawahi adalah....",
+                options: ["A. bergantung pada; antara...atau", "B. bergantung kepada; antara...dengan", "C. bergantung pada; antara...dan", "D. bergantung dengan; antara...atau"],
+                answer: 2
+            },
+            // 101 (tidak lengkap, dummy)
+            {
+                id: 101,
+                question: "Karya yang dilindungi UU Hak Cipta no.19 tahun 2002 Pasal 12 ayat 1, salah satunya adalah.... (soal tidak lengkap)",
+                options: ["A. hasil rapat terbuka", "B. pidato kenegaraan", "C. putusan pengadilan", "D. (tidak tersedia)"],
+                answer: 3
+            },
+            // 102
+            {
+                id: 102,
+                question: "Kementerian Pendidikan Nasional memberikan kriteria terhadap karya sastra, salah satu kriteria tersebut adalah teliti dalam hal berikut, kecuali....",
+                options: ["A. mengambil sumber sebagai rujukan", "B. pemilihan dan pengambilan data", "C. menentukan dana penelitian", "D. menentukan jurnal tempat hasil penelitian didiseminasikan"],
+                answer: 2
+            },
+            // 103
+            {
+                id: 103,
+                question: "Bahasa Indonesia berfungsi sebagai lambang kebanggaan nasional, artinya....",
+                options: ["A. bahasa Indonesia adalah bahasa nasional sehingga setiap warga Indonesia harus memiliki rasa bangga", "B. secara nasional bangsa Indonesia selalu berbangga diri dengan kemampuannya berbahasa asing", "C. bahasa Indonesia mengandung unsur-unsur kebanggaan bagi beberapa suku bangsa di Indonesia", "D. bangsa Indonesia bangga memiliki bahasa Indonesia yang mampu mewujudkan nilai- nilai positif"],
+                answer: 0
+            },
+            // 104
+            {
+                id: 104,
+                question: "Bahasa Indonesia semakin kuat kedudukannya ketika bangsa Indonesia dijajah oleh ....",
+                options: ["A. Portugis", "B. Inggris", "C. Belanda", "D. Jepang"],
+                answer: 3
+            },
+            // 105
+            {
+                id: 105,
+                question: "Bacalah penggalan wacana berikut! “Na, menurutmu tipe cewek idaman Ari itu kaya gimana sin?” Sambil tersenyum Nina lantas menjawab. “Gimana ya? Setahuku tipenya Ari sin gak muluk-muluk. Karena setahu aku dia lebih suka sama cewek yang natural ditu lah.” Amanat cuplikan wacana tersebut adalah....",
+                options: ["A. dialog tentang cowo idaman", "B. tipe cowo yang disukai Ari", "C. cewe natural lebih disukai Ari", "D. seseorang sedang menyelidiki pacarnya"],
+                answer: 2
+            },
+            // 106
+            {
+                id: 106,
+                question: "Orang yang terampil membaca akan menggunakan teknik membaca yang tepat. Skimming adalah satu cara membaca cepat. Contohnya adalah ....",
+                options: ["A. mencari makna kata dalam kamus", "B. membaca daftar menu di rumah makan", "C. membaca jadwal keberangkatan di bandara", "D. membaca bagian-bagian penting sebuah buku"],
+                answer: 3 // pilihan terbaik
+            },
+            // 107
+            {
+                id: 107,
+                question: "Makalah ini akan membahas bagaimana cara membuat tempe yang benar. Di dalam sebuah karya tulis ilmiah, contoh kalimat tersebut biasa dapat ditulis di dalam....",
+                options: ["A. latar belakang masalah", "B. tujuan penulisan makalah", "C. rumusan masalah", "D. kesimpulan"],
+                answer: 1
+            },
+            // 108
+            {
+                id: 108,
+                question: "Langkah kedua dalam teknik membaca SG3R adalah ....",
+                options: ["A. mencatat hal-hal penting atau membuat ringkasan sebagai hasil kegiatan membaca", "B. merumuskan pertanyaan-pertanyaan yang berkaitan dengan informasi yang diperlukan", "C. melakukan pratinjau atau membaca bagian-bagian buku secara sepintas", "D. membaca teks atau bagian-bagian yang berisi informasi yang diperlukan"],
+                answer: 1
+            },
+            // 109
+            {
+                id: 109,
+                question: "Langkah pertama pada kegiatan membaca dengan teknik KWLH adalah ....",
+                options: ["A. membaca untuk mengetahui pengetahuan yang dlinginkan", "B. mencari dan menemukan informasi atau pengetahuan yang diperlukan dalam teks", "C. mengintropeksi pengetahuan yang telah dimiliki pembaca tentang topik yang dibaca", "D. mengidentifikasi hal-hal yang dilinginkan diketahui lebih lanjut tentang topik yang dibaca"],
+                answer: 2
+            },
+            // 110
+            {
+                id: 110,
+                question: "Latar belakang, rumusan masalah, dan tujuan dalam sebuah karya ilmiah merupakan isi dari bagian ….",
+                options: ["A. kesimpulan", "B. penutup", "C. isi", "D. pendahuluan"],
+                answer: 3
+            },
+            // 111 (soal 111 di file tidak jelas, kita buat berdasarkan konteks)
+            {
+                id: 111,
+                question: "Indonesia, hal ini berkaitan dengan bahasa Indonesia sebagai bahasa negara yang memiliki fungsi sebagai ... (guru menggunakan bahasa Indonesia dalam pembelajaran)",
+                options: ["A. bahasa resmi di pemerintahan pusat maupun daerah", "B. alat komunikasi dengan masyarakat antaretnis", "C. bahasa pada seminar-seminar/jurnal-jurnal akademik", "D. pengantar dalam dunia pendidikan"],
+                answer: 3
+            },
+            // 112
+            {
+                id: 112,
+                question: "Penyuntingan dalam tulisan ilmiah atau artikel merupakan kegiatan ....",
+                options: ["A. menulis sebuah naskah atau artikel", "B. menyajikan hasil penelitian", "C. memperbaiki kesalahan", "D. menemukan kekurangan atau kesalahan tulis"],
+                answer: 2
+            },
+            // 113
+            {
+                id: 113,
+                question: "Penyunting naskah harus memperhatikan sistematika tulisan. Yang dimaksud dengan sistematika adalah....",
+                options: ["A. kebenaran gagasan", "B. urutan penyajian gagasan", "C. ketepatan kaidah bahasa", "D. penomoran gagasan"],
+                answer: 1
+            },
+            // 114
+            {
+                id: 114,
+                question: "Membaca yang dilakukan dengan cermat untuk memperoleh informasi secara rinci atau menguasai unsur bahasa yang digunakan dalam teks. Pernyataan tersebut merupakan konsep membaca....",
+                options: ["A. literal", "B. intensif", "C. ekstensif", "D. inferensial"],
+                answer: 1
+            },
+            // 115
+            {
+                id: 115,
+                question: "Yang termasuk pemahaman subjektif adalah....",
+                options: ["A. memahami bacaan secara literal", "B. menangkap fakta-fakta yang ada dari bacaan", "C. menangkap makna tersurat dan tersirat", "D. menangkap makna yang di luar konteks"],
+                answer: 2
+            },
+            // 116
+            {
+                id: 116,
+                question: "Kegiatan menganalisis unsur-unsur intrinsik dari sebuah cerpen yang sedang kita baca, termasuk jenis kegiatan membaca ....",
+                options: ["A. ekstensif", "B. intensif", "C. indah", "D. cepat"],
+                answer: 1
+            },
+            // 117
+            {
+                id: 117,
+                question: "Perhatikan contoh kalimat pembukaan pidato berikut: “Kami menghaturkan terima kasih sebanyak-banyaknya dan maaf sedalam-dalamnya kepada hadirin di sini.” Kalimat tersebut tidak sesuai dengan ciri-ciri kalimat efektif, yaitu....",
+                options: ["A. ketidaklogisan", "B. ketidakhematan", "C. ketidaksepadanan", "D. ketidaksejajaran"],
+                answer: 1
+            },
+            // 118
+            {
+                id: 118,
+                question: "Perhatikan paragraf dalam sebuah abstrak berikut ini! Hasil penelitian menunjukkan bahwa siswa mengalami peningkatan skor memahami teks narasi sebesar 30%. Pengembangan abstrak tersebut kurang baik, perbaikannya adalah ....",
+                options: ["A. Hasil penelitian menunjukkan, siswa mengalami peningkatan skor memahami teks narasi sebesar 30%.", "B. Hasil penelitian menunjukkan bahwa siswa mengalami peningkatan skor memahami teks narasi sebesar 30%.", "C. Hasil penelitian menunjukkan bahwa siswa mengalami peningkatan skor kemampuan memahami teks narasi sebesar 30%.", "D. Hasil penelitian menunjukkan, bahwa siswa mengalami peningkatan skor sebesar 30%."],
+                answer: 2
+            },
+            // 119
+            {
+                id: 119,
+                question: "Abstrak dapat ditulis dalam bahasa Indonesia apabila artikel akan dipublikasikan dalam....",
+                options: ["A. jurnal nasional terakreditasi", "B. jurnal internasional", "C. seminar bertaraf internasional di luar negeri", "D. seminar nasional di Indonesia"],
+                answer: 0
+            },
+            // 120
+            {
+                id: 120,
+                question: "Salah satu ciri kemampuan berbicara formal adalah cendekia, artinya adalah ....",
+                options: ["A. setiap kata dan kalimat pembicara memiliki kejelasan makna", "B. bahasa ilmiah yang pembicara digunakan selalu konsisten", "C. bahasa yang digunakan pembicara sering bermakna ganda atau ambigu", "D. bahasa yang digunakan berisi ungkapan hasil berpikir logis dan tepat"],
+                answer: 3
+            },
+            // 121
+            {
+                id: 121,
+                question: "Permasalahan utama penelitian ini adalah rendahnya kemampuan memahami teks arahan/petunjuk. Kalimat tersebut potongan abstrak yang merupakan bagian....",
+                options: ["A. tujuan penelitian", "B. metode penelitian", "C. latar belakang", "D. hasil penelitian"],
+                answer: 2
+            },
+            // 122
+            {
+                id: 122,
+                question: "Contoh berbicara monolog adalah ....",
+                options: ["A. Dr. Anwar bertugas menyampaikan ceramah pada minggu keempat di masjid Mujahidin", "B. para siswa menjawab semua pertanyaan guru dengan benar", "C. malam ini acara urun pendapat di stasiun TV", "D. diskusi tentang penanganan virus corona sangat menarik"],
+                answer: 0
+            },
+            // 123
+            {
+                id: 123,
+                question: "Ara dan kawan-kawan mendapat tugas untuk melaksanakan kegiatan diskusi. Pada saat itu terlihat mereka sedang menentukan masalah yang akan didiskusikan. Di dalam berbicara, kegiatan yang dilakukan oleh Ara dan kawan-kawannya termasuk ke dalam tahap/langkah ....",
+                options: ["A. persiapan diskusi", "B. perumusan masalah diskusi", "C. pelaksanaan diskusi", "D. menutup diskusi"],
+                answer: 0
+            },
+            // 124
+            {
+                id: 124,
+                question: "Abstrak yang baik adalah memenuhi syarat representatif yang artinya adalah....",
+                options: ["A. menyajikan secara ringkas", "B. memiliki kejelasan gagasan", "C. mewakili semua paparan", "D. menargetkan tujuan"],
+                answer: 2
+            },
+            // 125
+            {
+                id: 125,
+                question: "Baca dengan cermat paragraf berikut ini. Dari hasil penelitian ini diketahui bahwa pelayanan bidang administarsi perlu ditingkatkan. Hal ini disebabkan oleh banyaknya mahasiswa yang belum mendapat bahan belajar hingga dua minggu UAS akan dilaksanakan. Paragraf tersebut merupakan isi sebuah laporan penelitian bagian ....",
+                options: ["A. latar belakang", "B. kajian teori", "C. metode penelitian", "D. simpulan"],
+                answer: 3
+            },
+            // 126
+            {
+                id: 126,
+                question: "Menulis karya ilmiah harus menggunakan ragam bahasa tulis. Contoh ragam tulis dalam karya ilmiah yang tepat adalah....",
+                options: ["A. Aku adalah judul puisi karya Chairil Anwar", "B. Objek penelitian ini adalah “Aku” karya Chairil Anwar", "C. Pembacaan puisi kamu yang berjudul Aku itu bagus", "D. Aku tidak dapat membaca puisi dengan baik"],
+                answer: 1
+            },
+            // 127
+            {
+                id: 127,
+                question: "Di persidangan, Pak Anwar sebagai seorang pengacara terlihat sedang menyampaikan pembelaan terhadap terdakwa yang didukung oleh bukti dan fakta. Kegiatan berbicara yang dilakukan oleh Pak Anwar tersebut termasuk ragam berbicara....",
+                options: ["A. persuasif", "B. deskriptif", "C. ekspositif", "D. argumentatif"],
+                answer: 3
+            },
+            // 128
+            {
+                id: 128,
+                question: "Kemanakah lulusan tata boga mengirim cv/lamarannya ...",
+                options: ["A. Jalan Tembusu No. 8 Campang Raya", "B. Jalan Teukku Umar No. 03 Kedaton", "C. Jalan Laksamana Malahayati Gang Gemini No.23 Teluk Betung", "D. Yenni Tanjungan Perum Citra Garden Blok C5/5 Teluk Betung"],
+                answer: 3
+            },
+            // 129
+            {
+                id: 129,
+                question: "Dari segi struktur, presentasi dikatakan baik atau lengkap jika memiliki komponen-komponen berikut ini, ....",
+                options: ["A. media, metode, dan materi", "B. materi, audiens, dan penyampaian", "C. bahasa, materi, dan pembicara", "D. pembuka, isi, dan penutup"],
+                answer: 3
+            },
+            // 130
+            {
+                id: 130,
+                question: "Pada masa lalu sastra sangat digandrungi oleh banyak orang. Bukan hanya seniman dan kaum mudanya, bahwa para Kiayi pun banyak yang merangkap menjadi seniman. Ada Prof. Hamka, Kiayi Bisri. Kenyataan yang kita amati saat ini sangatlah jauh berbeda. Bukan hanya seniman yang minim, bahkan kiayi dan kaum mudanya pun lebih banyak yang tidak memahami sastra.... Cuplikan wacana di atas jika dihubungkan dengan teknik pengembangan karya ilmiah termasuk contoh teknik ....",
+                options: ["A. klasifikasi", "B. perbandingan", "C. sebab-akibat", "D. analogi"],
+                answer: 1
+            },
+            // 131
+            {
+                id: 131,
+                question: "Penelitian tentang penyebaran Virus Corona belum membawa hasil yang akurat dan korban terus bertambah antara 2000-3000 orang. Dari segi kelugasan (kejelasan) kalimat dalam karya ilmiah tersebut mengandung kesalahan, yaitu ....",
+                options: ["A. tentang penyebaran Virus Corona", "B. belum membawa hasil", "C. korban terus bertambah", "D. antara 2000-3000 orang"],
+                answer: 3
+            },
+            // 132
+            {
+                id: 132,
+                question: "Kita membaca abstrak untuk mengetahui isi suatu makalah/laporan penelitian, karena abstrak berisi sebagai...",
+                options: ["A. petunjuk arah untuk mengetahui isi makalah/penelitian", "B. bagian awal penelitian/makalah", "C. catatan bagi penyusun makalah", "D. pendahuluan suatu makalah/penelitian"],
+                answer: 0
+            },
+            // 133
+            {
+                id: 133,
+                question: "Isi dari latar belakang suatu abstrak laporan penelitian adalah ....",
+                options: ["A. tujuan yang ingin dicapai dari penelitian", "B. alasan dilaksanakannya penelitian", "C. hasil pengamatan", "D. perbedaan antara harapan dan kenyataan"],
+                answer: 1
+            },
+            // 134
+            {
+                id: 134,
+                question: "Kalimat yang mengandung kesalahan dalam penulisan kata depan adalah ....",
+                options: ["A. Saya menunggu di depan rumah", "B. Ayah saya sedang dirawat di rumah sakit", "C. Anita sedang duduk diruang tunggu", "D. Yudi dilarang makan gorengan oleh dokter"],
+                answer: 2
+            },
+            // 135
+            {
+                id: 135,
+                question: "Sekumpulan kalimat yang terdiri atas kalimat utama dan beberapa kalimat penjelas dan memiliki kesatuan dan kepaduan gagasan disebut ....",
+                options: ["A. kohesi", "B. paragraf", "C. wacana", "D. koherensi"],
+                answer: 1
+            },
+            // 136
+            {
+                id: 136,
+                question: "Tugas-tugas kuliah Andre selalu bernilai bagus. Saya pun senang membaca tulisan Andre, struktur kalimatnya sederhana, mudah dimengerti. Ketika saya meminta dia untuk mengajari saya, dia malah meminta saya untuk membaca. Ilustrasi tersebut menyiratkan bahwa terdapat hubungan yang erat antara ....",
+                options: ["A. menyimak dan menulis", "B. membaca dan menulis", "C. menulis dan berbicara", "D. membaca dan menyimak"],
+                answer: 1
+            },
+            // 137
+            {
+                id: 137,
+                question: "Berikut ini merupakan alasan mengapa bahasa Melayu dijadikan cikal bakal bahasa Indonesia, kecuali bahasa Melayu ....",
+                options: ["A. digunakan oleh para pejuang ketika melakukan penjajah", "B. sederhana karena tidak mengenal tingkatan", "C. telah digunakan sebagai lingua franca selama berabad-abad", "D. berkerabat dengan bahasa-bahasa Nusantara lainnya"],
+                answer: 0
+            },
+            // 138
+            {
+                id: 138,
+                question: "Istilah kohesi dan koherensi selalu dikaitkan dengan paragraf, diketahui bahwa kohesi memiliki arti kesatuan gagasan antarkalimat sedangkan koherensi itu bermakna....",
+                options: ["A. hubungan yang mengikat makna ujaran", "B. hubungan makna antarkata", "C. jaringan kalimat yang utuh", "D. kepadau n antara piranti kohesi"],
+                answer: 0
+            },
+            // 139
+            {
+                id: 139,
+                question: "Ketika kita hanya mendengarkan tanpa bisa berinteraksi terjadi pada saat kita ....",
+                options: ["A. mendengarkan guru menjelaskan pelajaran", "B. mengikuti siraman rohani di tempat ibadah", "C. menonton acara tv “Ini Talkshow” di rumah", "D. menyimak dokter memberikan diagnosa saat kita berobat"],
+                answer: 1
+            },
+            // 140
+            {
+                id: 140,
+                question: "Perhatikan kalimat berikut! Hari agung umat Islam adalah Idul adha dan idul fitri. Kesalahan pilihan kata pada kalimat tersebut adalah penggunaan kata ....",
+                options: ["A. adalah", "B. hari", "C. umat", "D. agung"],
+                answer: 3
+            },
+            // 141
+            {
+                id: 141,
+                question: "Perhatikan paragraf berikut! Peneliti memasuki sekolah atau lokasi lainnya bukan sebagai inspektur atau orang yang lebih terpelajar yang istimewa. Tidak memandang dirinya sebagai orang yang berhak berada di situ. Oleh karena itu, janganlah menonjolkan diri, bahkan berusaha agar sedapat mungkin tetap santun dan rendah hati tanpa menarik perhatian. Pelesapan yang terdapat di paragraf itu terletak pada….",
+                options: ["A. frasa “di situ” mengganti frasa “pihak sekolah”", "B. kata “dirinya” mengacu pada “dia atau ia”", "C. fungusubjek “peneliti” pada kalimat kedua dan ketiga", "D. kata “lainnya” menggantikan kata gedung"],
+                answer: 2
+            },
+            // 142
+            {
+                id: 142,
+                question: "Zio mendengarkan suara ibunya yang sedang bercerita di telepon. Keterampilan menyimak tersebut merupakan keterampilan berbahasa bersifat ....",
+                options: ["A. reseptif", "B. produktif", "C. interpretasi", "D. kritis"],
+                answer: 0
+            },
+            // 143
+            {
+                id: 143,
+                question: "Di ranah penulisan karya ilmiah, penulis wajib untuk memperhatikan etika kejujuran. Sikap jujur yang perlu ditanamkan kepada penulis adalah ....",
+                options: ["A. menggunakan dana sendiri", "B. menjaga kerahasiaan informan", "C. bersedia dikritik", "D. bersikap objektif"],
+                answer: 3
+            },
+            // 144
+            {
+                id: 144,
+                question: "Mengambil atau mengakui seluruh atau sebagian karangan karya orang lain disebut ....",
+                options: ["A. plagiat", "B. plagiator", "C. plagiarisme", "D. kutipan tidak langsung"],
+                answer: 0
+            },
+            // 145
+            {
+                id: 145,
+                question: "Bunyi-bunyi bahasa yang diujarkan disusun berdasarkan ketentuan-ketentuan yang dibuat oleh kelompok masyarakat pengguna bahasa tersebut. Pernyataan tersebut menjelaskan bahwa bahasa memiliki ciri....",
+                options: ["A. memiliki fungsi", "B. bunyi ujar atau lisan", "C. bermakna", "D. memiliki sistem"],
+                answer: 3
+            },
+            // 146
+            {
+                id: 146,
+                question: "Kalimat efektif terdapat pada contoh ....",
+                options: ["A. Kita sudah harus menyelesaikan berbagai kendala ini", "B. Roket itu sudah melesat naik ke atas langit", "C. Penelitian ini akan memberikan banyak manfaat bagi masyarakat.", "D. Para politikus saling serang-menyerang dengan menjatuhkan lawannya masing- masing"],
+                answer: 2
+            },
+            // 147
+            {
+                id: 147,
+                question: "Fungsi bahasa yang digunakan manusia untuk mengungkapkan perasaan disebut fungsi bahasa ....",
+                options: ["A. ekspresi", "B. sinyal", "C. deskriptif", "D. argumentatif"],
+                answer: 0
+            },
+            // 148
+            {
+                id: 148,
+                question: "Dengan mengenal beberapa konsonan dan vokal kita dapat membuat berbagai kata atau kalimat. Hal tersebut membuktikan bahwa bahasa memiliki sifat ....",
+                options: ["A. tersusun", "B. produktif", "C. indah", "D. manusiawi"],
+                answer: 1
+            },
+            // 149
+            {
+                id: 149,
+                question: "Salah satu cara untuk menghindari plagiarisme adalah....",
+                options: ["A. membaca banyak referensi dan berlatih menulis", "B. mempunyai asisten yang siap membantu", "C. mengutip karya milik sendiri", "D. menyiasati dana penelitian secara efisien"],
+                answer: 0
+            },
+            // 150
+            {
+                id: 150,
+                question: "Perhatikan kalimat berikut! Sebaiknya pemerintah menyediakan lahan untuk perkebunan agar hewan dan tumbuhan langka tidak terancam punah. Kata perkebunan pada kalimat tersebut tidak tepat, yang tepat adalah....",
+                options: ["A. kebun binatang", "B. cagar alam", "C. suaka satwa", "D. hutan lindung"],
+                answer: 1
+            }
+        ];
+
+        // ===================== APLIKASI KUIS =====================
+        let currentIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null); // menyimpan indeks jawaban yang dipilih
+        let answered = new Array(questions.length).fill(false); // apakah sudah dijawab
+        let quizFinished = false;
+
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackDiv = document.getElementById('feedback');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultScreen = document.getElementById('resultScreen');
+        const questionArea = document.getElementById('questionArea');
+        const finalScore = document.getElementById('finalScore');
+        const finalGrade = document.getElementById('finalGrade');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            if (!q) return;
+
+            // Update progress
+            progressText.textContent = `${index + 1} / ${questions.length}`;
+            progressFill.style.width = `${((index + 1) / questions.length) * 100}%`;
+
+            // Question text
+            questionText.textContent = q.question;
+
+            // Options
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                if (answered[index]) {
+                    div.classList.add('disabled');
+                }
+                div.innerHTML = `<span class="letter">${letters[i]}</span> ${opt}`;
+                div.dataset.index = i;
+
+                // Jika sudah dijawab, tampilkan status
+                if (answered[index]) {
+                    if (i === q.answer) {
+                        div.classList.add('show-correct');
+                    }
+                    if (userAnswers[index] === i && i !== q.answer) {
+                        div.classList.add('selected-wrong');
+                    } else if (userAnswers[index] === i && i === q.answer) {
+                        div.classList.add('selected-correct');
+                    }
+                }
+
+                div.addEventListener('click', () => handleOptionClick(index, i));
+                optionsContainer.appendChild(div);
+            });
+
+            // Feedback
+            if (answered[index]) {
+                const isCorrect = userAnswers[index] === q.answer;
+                feedbackDiv.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+                feedbackDiv.textContent = isCorrect ? '✅ Jawaban benar!' : `❌ Jawaban salah. Jawaban yang benar adalah ${letters[q.answer]}.`;
+            } else {
+                feedbackDiv.className = 'feedback';
+                feedbackDiv.textContent = '';
+            }
+
+            // Tombol navigasi
+            prevBtn.disabled = index === 0;
+            if (index === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                submitBtn.disabled = !answered.every(val => val === true);
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleOptionClick(qIndex, optIndex) {
+            if (answered[qIndex]) return;
+            if (quizFinished) return;
+
+            const q = questions[qIndex];
+            userAnswers[qIndex] = optIndex;
+            answered[qIndex] = true;
+
+            // Re-render
+            renderQuestion(qIndex);
+
+            // Jika soal terakhir, periksa apakah semua sudah dijawab
+            if (qIndex === questions.length - 1) {
+                const allAnswered = answered.every(val => val === true);
+                submitBtn.disabled = !allAnswered;
+            }
+        }
+
+        function goToPrev() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion(currentIndex);
+            }
+        }
+
+        function goToNext() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion(currentIndex);
+            }
+        }
+
+        function submitQuiz() {
+            // Pastikan semua sudah dijawab
+            if (!answered.every(val => val === true)) {
+                alert('Mohon jawab semua soal terlebih dahulu!');
+                return;
+            }
+            quizFinished = true;
+            let correct = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === questions[i].answer) correct++;
+            }
+            const total = questions.length;
+            const score = Math.round((correct / total) * 100);
+            finalScore.textContent = `${correct} / ${total}`;
+            let grade, emoji;
+            if (score >= 90) { grade = 'Sangat Baik!'; emoji = '🏆'; } else if (score >= 70) { grade = 'Baik'; emoji = '😊'; } else if (score >= 50) { grade = 'Cukup'; emoji = '📖'; } else { grade = 'Perlu Belajar Lagi'; emoji = '💪'; }
+            finalGrade.textContent = grade;
+            resultEmoji.textContent = emoji;
+
+            questionArea.classList.add('hidden');
+            resultScreen.classList.add('show');
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            userAnswers.fill(null);
+            answered.fill(false);
+            quizFinished = false;
+            resultScreen.classList.remove('show');
+            questionArea.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+            renderQuestion(0);
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', goToPrev);
+        nextBtn.addEventListener('click', goToNext);
+        submitBtn.addEventListener('click', submitQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Inisialisasi
+        renderQuestion(0);
+    </script>
+</body>
+</html>
